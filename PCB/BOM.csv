@@ -1,1 +1,13 @@
-
+Component,Category,Qty,Unit Price (INR),Total (INR),Total (USD),Status,Source / Link,Notes
+RS2205 2300KV Brushless Motor (CW/CCW),Propulsion,1,665,665,7.15,To Buy,https://quartzcomponents.com/products/rs2205-2300kv-brushless-high-speed-dc-motor-for-drone-cw,Stator for 5045 props
+30A Brushless ESC with 5V BEC,Propulsion,1,349,349,3.75,To Buy,https://robu.in/product/simonk-30a-bldc-esc-electronic-speed-controller-without-connectors/,2S-3S ESC + 5V rail for avionics
+3S 11.1V 850mAh 30C LiPo Battery (~75g),Power,1,1050,1050,11.29,To Buy,https://robodo.in/products/flipo-850mah-3s-30c-60c-7-4v-lithium-polymer-battery-pack-lipo,Light 3S pack (verify 11.1V on checkout)
+5045 Propellers (2-Blade Pair),Propulsion,1,89,89,0.96,To Buy,https://robodo.in/products/propeller-pair-5045-5x4-5-e-cw-ccw-with-adapter-for-quadcopter,5x4.5 inch 5mm shaft (1 CW + 1 CCW)
+Seeed Studio XIAO ESP32-C3,Avionics,1,875,875,9.41,To Buy,https://robocraze.com/products/seeed-studio-xiao-esp32c3,Main flight controller MCU
+GY-521 MPU6050 6-Axis IMU Module,Avionics,1,0,0,0.00,Owned,Already Owned,I2C (D4/D5) for Auto-Level & Launch Assist
+TowerPro SG90 9g Micro Servo,Actuators,2,99,198,2.13,To Buy,https://robocraze.com/products/sg90-micro-servo-motor,Left & right elevon servos
+5V Active Buzzer + NPN Transistor + Resistors (1k/10k/47k) + Pin Headers,Safety/Integration,1,0,0,0.00,Owned,Already Owned,Audible buzzer for low battery warning
+FlySky FS-X8M i-BUS Receiver,Radio,1,0,0,0.00,Owned,Already Owned,Paired with FlySky FS-i6 Nova TX
+FlySky FS-i6 Nova Transmitter,Radio,1,0,0,0.00,Owned,Already Owned,6-channel AFHDS 2A radio
+Perfboard + Hookup Wires + 5mm Foam Board,Airframe/Build,1,0,0,0.00,Owned,Already Owned,550mm delta wing & wiring hub
+TOTAL GRANT REQUEST,,,,3226,34.69,,,Excludes shipping (1 USD = 93 INR)
