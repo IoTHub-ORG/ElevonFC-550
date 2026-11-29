@@ -319,7 +319,9 @@ void handleStatus() {
   json += "\"kpRoll\":" + String(KP_ROLL, 2) + ",";
   json += "\"kdRoll\":" + String(KD_ROLL, 2) + ",";
   json += "\"kpPitch\":" + String(KP_PITCH, 2) + ",";
-  json += "\"kdPitch\":" + String(KD_PITCH, 2);
+  json += "\"kdPitch\":" + String(KD_PITCH, 2) + ",";
+  json += "\"rc\":[" + String(rc[0]) + "," + String(rc[1]) + "," + String(rc[2]) + ","
+        + String(rc[3]) + "," + String(rc[4]) + "," + String(rc[5]) + "," + String(rc[6]) + "]";
   json += "}";
   server.send(200, "application/json", json);
 }
