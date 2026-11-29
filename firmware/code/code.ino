@@ -1,5 +1,9 @@
 #include <ESP32Servo.h>
 #include <Wire.h>
+#include <WiFi.h>
+#include <WebServer.h>
+#include <Preferences.h>
+#include "web_ui.h"
 
 const int PIN_VBAT = D1;
 const int PIN_LEFT = D2;
@@ -10,38 +14,55 @@ const int PIN_BUZZER = D6;
 const int PIN_IBUS = D7;
 const int PIN_ESC = D10;
 
+const char* WIFI_SSID = "ElevonFC-550";
+const char* WIFI_PASS = "12345678";
+const int WIFI_CH_INDEX = 6;
+const int WIFI_ENTER_US = 1700;
+const int WIFI_EXIT_US = 1300;
 
-const int LEFT_DIR = 1;
-const int RIGHT_DIR = -1;
-const int REFLEX_US = 35;
+
+int leftCenter = 1500;
+int rightCenter = 1500;
+int leftDir = 1;
+int rightDir = -1;
+int reflexUs = 35;
+
+
+
 const float VBAT_DIV = 5.7f;
 const float VBAT_LOW = 10.5f;
 
 const uint8_t MPU_ADDR = 0x68;
-const float KP_ROLL = 4.5f;
-const float KD_ROLL = 0.8f;
-const float KP_PITCH = 5.0f;
-const float KD_PITCH = 0.9f;
+float KP_ROLL = 4.5f;               
+float KD_ROLL = 0.8f;
+float KP_PITCH = 5.0f;
+float KD_PITCH = 0.9f;
 const float MAX_ROLL_DG = 45.0f;
 const float MAX_PTCH_DG = 35.0F;
 
 
+
 HardwareSerial ibusSerial(1);
 Servo esc, leftServo, rightServo;
+WebServer server(80);
+Preferences prefs;
 
-uint16_t rc[14] = { 1500, 1500, 1000, 1500, 1000, 1000 };
+
+uint16_t rc[14] = { 1500, 1500, 1000, 1500, 1000, 1000, 1000 };
 uint32_t lastIbusMS = 0;
 float vbat = 8.4f;
 
 bool mpu0k = false;
 float rollDeg = 0.0f, pitchDeg = 0.0f;
 float gx0ff = 0.0f, gy0ff = 0.0f;
+float rollTrimDeg = 0.0f, pitchTrimDeg = 0.0f;
 float gxDps = 0.0f, gyDps = 0.0f, totalG = 1.0f;
 const int LAUNCH_DONE = 2;
 const int LAUNCH_IDLE = 0;
 const int LAUNCH_ACTIVE = 1;
 int launchState = LAUNCH_IDLE;
 uint32_t launchStartMs = 0;
+bool wifiMode = false;
 
 
 bool updateIbus() {
@@ -152,8 +173,8 @@ void updateAttitude(float dt) {
   gxDps = (rawGx - gx0ff) / 65.5f;
   gyDps = (rawGy - gy0ff) / 65.5f;
 
-  float accRoll = atan2f(ay, az) * 57.2958f;
-  float accPitch = atan2(-ax, sqrtf(ay * ay + az * az)) * 57.2958f;
+  float accRoll = atan2f(ay, az) * 57.2958f - rollTrimDeg;
+  float accPitch = atan2(-ax, sqrtf(ay * ay + az * az)) * 57.2958f - pitchTrimDeg;
 
   rollDeg = 0.98f * (rollDeg + gxDps * dt) + 0.02f * accRoll;
   pitchDeg = 0.98f * (pitchDeg + gyDps * dt) + 0.02f * accPitch;
@@ -168,10 +189,10 @@ void computeStabilized(float targetRoll, float targetPitch, int &rollCmd, int &p
 
 
 void writeElevons(int rollCmd, int pitchCmd, int thrUS) {
-  int leftUp = pitchCmd + rollCmd + REFLEX_US;
-  int rightUp = pitchCmd - rollCmd + REFLEX_US;
-  leftServo.writeMicroseconds(constrain(1500 + LEFT_DIR * leftUp, 1000, 2000));
-  rightServo.writeMicroseconds(constrain(1500 + RIGHT_DIR * rightUp, 1000, 2000));
+  int leftUp = pitchCmd + rollCmd + reflexUs;
+  int rightUp = pitchCmd - rollCmd + reflexUs;
+  leftServo.writeMicroseconds(constrain(leftCenter + leftDir * leftUp, 1000, 2000));
+  rightServo.writeMicroseconds(constrain(rightCenter + rightDir * rightUp, 1000, 2000));
   esc.writeMicroseconds(constrain(thrUS, 1000, 2000));
 }
 
@@ -186,10 +207,197 @@ void updateBuzzer(bool failsafe, bool lowBat, bool findBeep) {
   }
 }
 
+void beepPattern(int count, int onMs = 70, int offMs = 70) {
+  for (int i = 0; i <count; i++) {
+    digitalWrite(PIN_BUZZER, HIGH);
+    delay(onMs);
+    digitalWrite(PIN_BUZZER, LOW);
+    delay(offMs);
+  }
+}
+
+void loadConfig() {
+  prefs.begin("elevonfc", true);
+  leftCenter = prefs.getInt("lCenter", 1500);
+  rightCenter = prefs.getInt("rCenter", 1500);
+  leftDir = prefs.getInt("lDir", 1);
+  rightDir = prefs.getInt("rDir", -1);
+  reflexUs     = prefs.getInt("reflex", 35);
+  KP_ROLL      = prefs.getFloat("kpR", 4.5f);
+  KD_ROLL      = prefs.getFloat("kdR", 0.8f);
+  KP_PITCH     = prefs.getFloat("kpP", 5.0f);
+  KD_PITCH     = prefs.getFloat("kdP", 0.9f);
+  rollTrimDeg  = prefs.getFloat("rTrim", 0.0f);
+  pitchTrimDeg = prefs.getFloat("pTrim", 0.0f);
+  prefs.end();
+}
+
+
+ void saveConfig(){
+  prefs.begin("elevonfc", false);
+  prefs.putInt("lCenter", leftCenter);
+  prefs.putInt("rCenter", rightCenter);
+  prefs.putInt("lDir", leftDir);
+  prefs.putInt("rDir", rightDir);
+  prefs.putInt("reflex", reflexUs);
+  prefs.putFloat("kpR", KP_ROLL);
+  prefs.putFloat("kdR", KD_ROLL);
+  prefs.putFloat("kpP", KP_PITCH);
+  prefs.putFloat("kdP", KD_PITCH);
+  prefs.putFloat("rTrim", rollTrimDeg);
+  prefs.putFloat("pTrim", pitchTrimDeg);
+  prefs.end();
+
+ }
+  
+
+void resetConfigDefaults() {
+  leftCenter = 1500;
+  rightCenter = 1500;
+  leftDir = 1;
+  rightDir = -1;
+  reflexUs = 35;
+  KP_PITCH = 5.0f;
+  KP_ROLL = 4.5f;
+  KD_ROLL = 0.8f;
+  KD_PITCH = 0.9f;
+  rollTrimDeg = 0.0f;
+  pitchTrimDeg = 0.0f;
+  saveConfig();
+}
+
+
+bool calibrateMpuLevel() {
+  if (!mpu0k) return false;
+  long sx = 0, sy = 0;
+  float sumRoll = 0.0f, sumPitch = 0.0f;
+  int16_t ax, ay, az, gx, gy;
+  int samples = 0;
+
+  for (int i = 0; i < 300; i++) {
+    if (readMpuRaw(ax, ay, az, gx, gy)) {
+      sx += gx;
+      sy += gy;
+      float fax = ax / 8192.0f;
+      float fay = ay / 8192.0f;
+      float faz = az / 8192.0f;
+      sumRoll  += atan2f(fay, faz) * 57.2958f;
+      sumPitch += atan2f(-fax, sqrtf(fay * fay + faz * faz)) * 57.2958f;
+      samples++;
+    }
+    delay(2);
+  }
+  if (samples == 0) return false;
+
+  gx0ff = (float)sx / samples;
+  gy0ff = (float)sy / samples;
+  rollTrimDeg = sumRoll / samples;
+  pitchTrimDeg = sumPitch / samples;
+  rollDeg = 0.0f;
+  pitchDeg = 0.0f;
+  saveConfig();
+  beepPattern(2, 70, 70);
+  return true;
+}
+
+void handleRoot() {
+  server.send_P(200, "text/html", WEB_UI_HTML);
+}
+
+void handleStatus() {
+  String json = "{";
+  json += "\"roll\":" + String(rollDeg, 2) + ",";
+  json += "\"pitch\":" + String(pitchDeg, 2) + ",";
+  json += "\"vbat\":" + String(vbat, 2) + ",";
+  json += "\"mpuOk\":" + String(mpu0k ? "true" : "false") + ",";
+  json += "\"wifiSw\":" + String(rc[WIFI_CH_INDEX]) + ",";
+  json += "\"leftCenter\":" + String(leftCenter) + ",";
+  json += "\"rightCenter\":" + String(rightCenter) + ",";
+  json += "\"leftDir\":" + String(leftDir) + ",";
+  json += "\"rightDir\":" + String(rightDir) + ",";
+  json += "\"reflexUs\":" + String(reflexUs) + ",";
+  json += "\"kpRoll\":" + String(KP_ROLL, 2) + ",";
+  json += "\"kdRoll\":" + String(KD_ROLL, 2) + ",";
+  json += "\"kpPitch\":" + String(KP_PITCH, 2) + ",";
+  json += "\"kdPitch\":" + String(KD_PITCH, 2);
+  json += "}";
+  server.send(200, "application/json", json);
+}
+
+void handleServoUpdate() {
+  if (server.hasArg("l"))  leftCenter  = constrain(server.arg("l").toInt(), 1300, 1700);
+  if (server.hasArg("r"))  rightCenter = constrain(server.arg("r").toInt(), 1300, 1700);
+  if (server.hasArg("rx")) reflexUs    = constrain(server.arg("rx").toInt(), 0, 100);
+  if (server.hasArg("ld")) leftDir     = (server.arg("ld").toInt() < 0) ? -1 : 1;
+  if (server.hasArg("rd")) rightDir    = (server.arg("rd").toInt() < 0) ? -1 : 1;
+  writeElevons(0, 0, 1000);
+  server.send(200, "application/json", "{\"ok\":true}");
+}
+
+void handlePidUpdate() {
+  if (server.hasArg("kpr")) KP_ROLL  = constrain(server.arg("kpr").toFloat(), 0.0f, 20.0f);
+  if (server.hasArg("kdr")) KD_ROLL  = constrain(server.arg("kdr").toFloat(), 0.0f, 10.0f);
+  if (server.hasArg("kpp")) KP_PITCH = constrain(server.arg("kpp").toFloat(), 0.0f, 20.0f);
+  if (server.hasArg("kdp")) KD_PITCH = constrain(server.arg("kdp").toFloat(), 0.0f, 10.0f);
+  server.send(200, "application/json", "{\"ok\":true}");
+}
+
+void handleCalibrate() {
+  bool ok = calibrateMpuLevel();
+  server.send(200, "application/json", ok ? "{\"ok\":true}" : "{\"ok\":false}");
+}
+
+void handleSave() {
+  saveConfig();
+  beepPattern(2, 50, 50);
+  server.send(200, "application/json", "{\"ok\":true}");
+}
+
+void handleReset() {
+  resetConfigDefaults();
+  writeElevons(0, 0, 1000);
+  beepPattern(3, 50, 50);
+  server.send(200, "application/json", "{\"ok\":true}");
+}
+
+void startWifiPortal() {
+  wifiMode = true;
+  writeElevons(0, 0, 1000);
+
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(WIFI_SSID, WIFI_PASS);
+  server.on("/", HTTP_GET, handleRoot);
+  server.on("/api/status", HTTP_GET, handleStatus);
+  server.on("/api/servo", HTTP_GET, handleServoUpdate);
+  server.on("/api/pid", HTTP_GET, handlePidUpdate);
+  server.on("/api/calibrate", HTTP_POST, handleCalibrate);
+  server.on("/api/save", HTTP_POST, handleSave);
+  server.on("/api/reset", HTTP_POST, handleReset);
+  server.begin();
+
+  beepPattern(3, 60, 60);
+  Serial.print("Wi-Fi Portal ON -> http://");
+  Serial.println(WiFi.softAPIP());
+
+}
+
+void stopWifiPortal() {
+  server.stop();
+  WiFi.softAPdisconnect(true);
+  WiFi.mode(WIFI_OFF);
+  wifiMode = false;
+  beepPattern(1, 150, 50);
+  Serial.println("Wi-Fi Portal OFF -> Flight Mode");
+}
+
+
+
+
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_BUZZER, OUTPUT);
   digitalWrite(PIN_BUZZER, LOW);
+  loadConfig();
   ibusSerial.begin(115200, SERIAL_8N1, PIN_IBUS, -1);
   ESP32PWM::allocateTimer(0);
   ESP32PWM::allocateTimer(1);
@@ -204,8 +412,9 @@ void setup() {
   rightServo.attach(PIN_RIGHT, 1000, 2000);
 
   writeElevons(0, 0, 1000);
+  WiFi.mode(WIFI_OFF);
   initMpu();
-  Serial.println("ElevonFC 550 v2.0 Ready");
+  Serial.println("ElevonFC 550 v2.5 Ready");
 }
 
 void loop() {
@@ -213,19 +422,36 @@ void loop() {
 
   static uint32_t lastLoopUs = micros();
   uint32_t nowUs = micros();
-  if (nowUs - lastLoopUs < 5000) return;
-  float dt = (nowUs - lastLoopUs) * 1e-6f;
-  lastLoopUs = nowUs;
-  if (mpu0k) updateAttitude(dt);
-
 
   static uint32_t lastBatMs = 0;
   if (millis() - lastBatMs >= 500) {
     lastBatMs = millis();
     vbat = (analogReadMilliVolts(PIN_VBAT) / 1000.0f) * VBAT_DIV;
   }
-
   bool failsafe = (millis() - lastIbusMS) > 500;
+
+   if (!wifiMode && !failsafe && rc[WIFI_CH_INDEX] > WIFI_ENTER_US && rc[2] < 1100) {
+    startWifiPortal();
+  }
+  if (wifiMode) {
+    server.handleClient();
+    esc.writeMicroseconds(1000);
+    if (nowUs - lastLoopUs >= 20000) {
+      float dt = (nowUs - lastLoopUs) * 1e-6f;
+      lastLoopUs = nowUs;
+      if (mpu0k) updateAttitude(dt);
+    }
+    if (!failsafe && rc[WIFI_CH_INDEX] < WIFI_EXIT_US) {
+      stopWifiPortal();
+      lastLoopUs = micros();
+    }
+    return;
+  }
+
+  if (nowUs - lastLoopUs < 5000) return;
+  float dt = (nowUs - lastLoopUs) * 1e-6f;
+  lastLoopUs = nowUs;
+  if (mpu0k) updateAttitude(dt);
   bool lowBat = (vbat > 4.0f && vbat < VBAT_LOW);
   bool findBeep = (rc[5] > 1600);
   updateBuzzer(failsafe, lowBat, findBeep);
@@ -254,6 +480,7 @@ void loop() {
         if (thrUS > 1350 && totalG > 1.8f) {
           launchState = LAUNCH_ACTIVE;
           launchStartMs = millis();
+        }
         } else if (launchState == LAUNCH_ACTIVE) {
           computeStabilized(0.0f, 12.0f, rollCmd, pitchCmd);
           thrUS = max(thrUS, 1650);
@@ -275,4 +502,4 @@ void loop() {
       Serial.printf("IMU: %d R:%1.1f P:%.1f G:%.2f SWP:%u FS:%d  V:%.2f\n", mpu0k, rollDeg, pitchDeg, totalG, rc[4], failsafe, vbat);
     }
   }
-}
+
