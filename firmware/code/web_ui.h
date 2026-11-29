@@ -50,6 +50,15 @@ const char WEB_UI_HTML [] PROGMEM = R"rawliteral(
     #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #020617; border: 1px solid var(--accent); color: var(--text); padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
     #toast.show { opacity: 1; } 
 
+    .hz-box { width: 140px; height: 140px; margin: 0 auto 12px; border-radius: 50%; border: 2px solid var(--accent); overflow: hidden; position: relative; background: #0284c7; }
+    .hz-plane { width: 240px; height: 240px; position: absolute; left: -50px; top: -50px; transition: transform 0.1s linear; }
+    .hz-sky { height: 50%; background: #0284c7; }
+    .hz-gnd { height: 50%; background: #92400e; border-top: 2px solid #fff; }
+    .hz-mark { position: absolute; top: 50%; left: 50%; width: 46px; height: 4px; margin: -2px 0 0 -23px; background: var(--warn); border-radius: 2px; z-index: 2; }
+    .rc-row { display: grid; grid-template-columns: 76px 1fr 44px; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.78rem; color: var(--muted); }
+    .rc-bar { height: 8px; background: #0f172a; border-radius: 4px; overflow: hidden; }
+    .rc-fill { height: 100%; width: 50%; background: var(--accent); transition: width 0.1s linear; }
+
     </style>
     </head>
 
@@ -75,7 +84,24 @@ const char WEB_UI_HTML [] PROGMEM = R"rawliteral(
       <span>CH7 Switch: <strong id="tSw">--</strong></span>
       </div>
       </div>
-
+<!-- Artificial Horizon & RC Monitor -->
+    <div class="card">
+      <h2>Attitude & RC Channels</h2>
+      <div class="hz-box">
+        <div class="hz-plane" id="hzPlane">
+          <div class="hz-sky"></div>
+          <div class="hz-gnd"></div>
+        </div>
+        <div class="hz-mark"></div>
+      </div>
+      <div class="rc-row"><span>CH1 Roll</span><div class="rc-bar"><div class="rc-fill" id="rcB0"></div></div><span id="rcV0">1500</span></div>
+      <div class="rc-row"><span>CH2 Pitch</span><div class="rc-bar"><div class="rc-fill" id="rcB1"></div></div><span id="rcV1">1500</span></div>
+      <div class="rc-row"><span>CH3 Thr</span><div class="rc-bar"><div class="rc-fill" id="rcB2"></div></div><span id="rcV2">1000</span></div>
+      <div class="rc-row"><span>CH4 Aux</span><div class="rc-bar"><div class="rc-fill" id="rcB3"></div></div><span id="rcV3">1500</span></div>
+      <div class="rc-row"><span>CH5 Mode</span><div class="rc-bar"><div class="rc-fill" id="rcB4"></div></div><span id="rcV4">1000</span></div>
+      <div class="rc-row"><span>CH6 Bzr</span><div class="rc-bar"><div class="rc-fill" id="rcB5"></div></div><span id="rcV5">1000</span></div>
+      <div class="rc-row"><span>CH7 WiFi</span><div class="rc-bar"><div class="rc-fill" id="rcB6"></div></div><span id="rcV6">1000</span></div>
+    </div>
 
     <!--Servo center and trim -->
     <div class="card">
@@ -263,6 +289,16 @@ const char WEB_UI_HTML [] PROGMEM = R"rawliteral(
         document.getElementById('tMpu').textContent = d.mpuOk ? 'OK' : 'FAIL';
         document.getElementById('tMpu').style.color = d.mpuOk ? 'var(--ok)' : 'var(--danger)';
         document.getElementById('tSw').textContent = d.wifiSw + ' us' ;
+        const pShift = Math.max(-35, Math.min(35, d.pitch * 1.5));
+        document.getElementById('hzPlane').style.transform = `rotate(${-d.roll}deg) translateY(${pShift}px)`;
+        if (d.rc) {
+          for (let i = 0; i < 7; i++) {
+            const pct = Math.max(0, Math.min(100, ((d.rc[i] - 1000) / 1000) * 100));
+            document.getElementById('rcB' + i).style.width = pct + '%';
+            document.getElementById('rcV' + i).textContent = d.rc[i];
+          }
+        }
+
      } catch (e) {}
     }
 
