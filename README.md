@@ -56,7 +56,7 @@ check the bom in `/PCB` folder
 
 Fritzing wiring files and `BOM.csv` are located in `/PCB`.
 
-> **Note on the Fritzing Diagram:** as exact custom Fritzing parts were not available for a some components, the visual diagram in which is in `/PCB` uses similar parts and is not visually exact. However, reference with `PCB/BOM.csv` and the pinout table below makes the connection easy to follow.
+> **Note on the Fritzing Diagram:** as exact custom Fritzing parts were not available for a some components, the visual diagram which is in `/PCB` uses similar parts and is not visually exact. However, reference with `PCB/BOM.csv` and the pinout table below makes the connection easy to understand.
 
  ![ElevonFC 550 Block Diagram](<PCB/pin_map-2.png>)
 
@@ -95,9 +95,8 @@ Fritzing wiring files and `BOM.csv` are located in `/PCB`.
 2. Switch the **CH7** switch to UP - 3 buzzer beep will beep which confirm the portal is on and motor locked at `1000 µs`.
 3. Connect to WiFi SSID name **`ElevonFC-550`** (with password:**`12345678`**).
 4. Open the link **`http://192.168.4.1`** in any browser.
-5. Adjust servo center sliders, reflex, and PID gains, or Place the plane level and select **Calibrate MPU6050 Level** which just configs the gyro to center.
+5. Adjust servo center sliders, reflex, and PID gains, or Place the plane on ground and select **Calibrate MPU6050 Level** which just configs the gyro to center.
 6. Select the **Save All to Flash**, then switch **CH7** DOWN(1 long beep will confirm that Wifi is off and flight mode is active).
-
 <p align="center">
  <img src="firmware/webui_main.jpeg" width="240" alt="Web UI"/>
  <img src="firmware/elevon_alignment_and_trim.jpeg" width="240" alt="Web UI"/>
