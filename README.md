@@ -1,42 +1,39 @@
 # ElevonFC 550
 
-A custom 550mm foam board delta-wing RC aircraft made using **Seeed Studio XIAO ESP32-C3** featuring a **200 Hz stabilization loop**,
- **auto-launch assist**, and a **TX-switched Wi Fi field-tuning portal**(`192.168.4.1`).
+![ElevonFC 550 CAD Assembly](<CAD/elevonfc 550 zoomed out.jpeg>)
 
----
+The ElevonFC 550 is a Diy 550mm foam board delta-wing or a RC aircraft made with **Seeed Studio XIAO ESP32-C3** as main cpu and with modes like,
+ **auto-launch assist**, and a **TX-switched Wi Fi field-tuning portal**(`192.168.4.1`) to help control plane easily.
+
+
 
 ## Main Features
-- **200 Hz Flight Control loop** Complementary filter (`98%` gyro/ `2%` accelerometer) using an MPU6050 with I2C.
+- **200 Hz Flight Control loop** Complementary filter (`98%` gyro/ `2%` accelerometer) using an MPU6050 on I2Cpins of xiao.
 
-- **3 Flight Modes on CH5**
-  - **Manual:** Direct elevon mixing with reflex trim.
-  - **Stabilized:** Angle-mode roll/pitch stabilization.
-  - **Auto-Launch Assist:** Detects hand-launch (`> 1.8 G` with throttle `> 1350 µs`), holds a `12°` climb at `≥ 1650 µs` throttle for `2.5 s`, then hands off smoothly to stabilized flight.
+- **3 Flight Modes on CH5 switch**
+  - **Manual:** Direct elevon mixing.
+  - **Stabilized:** Works like Angle-mode in FPV which is roll/pitch are stabilized.
+  - **Auto-Launch Assist:** Detects hand-launch (`> 1.8 G` with throttle `> 1350 µs`), holds a `12°` climb at `≥ 1650 µs` throttle for `2.5 s`, then switchs back to stabilized flight.
 - **Wi-Fi Config Portal (`192.168.4.1`):**
-  - Wi-Fi radio stays completely **OFF** during flight.
-  - Flipping **CH7** high with throttle at minimum (`< 1100 µs`) to start the AP (`ElevonFC-550` / `12345678`) with a **hard ESC motor lockout (`1000 µs`)**.
+  - Wifi radio is completely **OFF** when flying flight.
+  - Turning **CH7** high with throttle at minimum (`< 1100 µs`) to start the AP (`ElevonFC-550` / `12345678`) with locking motor at 1000us.
   - Tune left/right servo centers, direction reversal, flying-wing reflex, and Roll/Pitch PD gains live from a phone browser.
-  - One-tap **MPU6050 Level Calibration** and **ESP32 Flash (`Preferences`)** persistence.
-  - Modular UI stored in `web_ui.h` for easy customization.
-- **Safety and Telemetry:** Signal-loss failsafe which cuts motor to `1000µs` and levels wing, 3S battery voltage monitor with low battery buzzer, and TX-triggered lost-model buzzer on CH6.
+  - One-click **MPU6050 Level Calibration** and **ESP32 Flash** to save everything to flash.
+  - Wifi UI stored in `web_ui.h` for simple customization.
+- **Safety and Telemetry:** Signal-loss failsafe which turn motor to `1000µs` which is off and levels wing, 3S battery voltage monitor with low battery buzzer, and TX-triggered lost-model buzzer on CH6.
 
----
+
 
 ## Airframe Specs
+ The main wing has a 550mm wingspan cut out of 5mm foam board. The Elevons have 203mm trailing edge on each side, with a 180x35mm cutouts for left and right elevons.
+ Two verticle winglets are on each wing for yaw stability and also there is a cutout notch in read for the 2205 motor.
 
-| Parameter | Dimension |
-| :--- | :--- |
-| **Wingspan** | 550 mm |
-| **Material / Thickness** | 5 mm Foam Board |
-| **Trailing Edge (per side)** | 203 mm |
-| **Elevon Cutouts** | 180 mm (hinge line) × 35 mm (chord) |
-| **Winglets** | Dual vertical tip winglets |
-| **Motor Mount** | Rear center brushless motor notch |
 
-3D CAD files (`.stl`) are located in `/CAD`.
+All the 3D CAD file `/CAD` folder.
 
----
+
 ## Hardware and Bill of Materials (BOM)
+check the bom in `/PCB` folder
 
 | Component | Specification / Model | Qty |
 | :--- | :--- | :---: |
@@ -51,13 +48,17 @@ A custom 550mm foam board delta-wing RC aircraft made using **Seeed Studio XIAO 
 | **Voltage Divider** | Resistor divider (`VBAT_DIV = 5.7`) for 3S LiPo | 1 |
 | **Battery** | 3S 11.1V LiPo | 1 |
 
----
+
 
 ## Wiring and Pinout (XIAO ESP32-C3)
 
+![ElevonFC 550 Block Diagram](<PCB/block diagram.png>)
+
 Fritzing wiring files and `BOM.csv` are located in `/PCB`.
 
-> **Note on the Fritzing Diagram:** Because exact custom Fritzing parts were unavailable for a few RC components, the visual diagram in `/PCB` uses stand-in parts and is not visually exact. However, cross-referencing `PCB/BOM.csv` and the pinout table below makes every connection easy to follow.
+> **Note on the Fritzing Diagram:** as exact custom Fritzing parts were not available for a some components, the visual diagram in which is in `/PCB` uses similar parts and is not visually exact. However, reference with `PCB/BOM.csv` and the pinout table below makes the connection easy to follow.
+
+ ![ElevonFC 550 Block Diagram](<PCB/pin_map-2.png>)
 
 | XIAO Pin | Function | Connects To |
 | :---: | :--- | :--- |
@@ -74,7 +75,7 @@ Fritzing wiring files and `BOM.csv` are located in `/PCB`.
 
 > **Flashing Safety** Disconnect the Lipo battery or ESC's 5v BEC wire before connecting the XIAO ESP32 C3 to USB.
 
----
+
 
 ## Transmitter Channel Map (iBUS)
 
@@ -85,34 +86,22 @@ Fritzing wiring files and `BOM.csv` are located in `/PCB`.
 | **CH3** | `rc[2]` | Throttle |
 | **CH5** | `rc[4]` | Flight Mode (Manual / Stabilized / Auto-Launch) |
 | **CH6** | `rc[5]` | Lost-Model Buzzer (`> 1600 µs`) |
-| **CH7** | `rc[6]` | Wi-Fi Config Portal (`> 1700 µs` with throttle `< 1100 µs`) |
+| **CH7** | `rc[6]` | Wifi Config Portal (`> 1700 µs` with throttle `< 1100 µs`) |
 
----
 
 ## Field Tuning via the WiFi portal
 
-1. Power on the wing with the **throttle stick all the way down**.
-2. Flip the **CH7** switch UP - 3 quick buzzer beeps will confirm the portal is on/active and motor is locked at `1000 µs`.
-3. Connect to WiFi SSID **`ElevonFC-550`** (password:**`12345678`**).
-4. Open **`http://192.168.4.1`** in any browser.
-5. Adjust servo center sliders, reflex, and PID gains, or Place the wing level and select **Calibrate MPU6050 Level**.
-6. Select the **Save All to Flash**, then flip **CH7** DOWN(1 long beep confirms that Wifi is off and flight mode is active).
+1. Power on the plain with the **throttle stick all the way down**.
+2. Switch the **CH7** switch to UP - 3 buzzer beep will beep which confirm the portal is on and motor locked at `1000 µs`.
+3. Connect to WiFi SSID name **`ElevonFC-550`** (with password:**`12345678`**).
+4. Open the link **`http://192.168.4.1`** in any browser.
+5. Adjust servo center sliders, reflex, and PID gains, or Place the plane level and select **Calibrate MPU6050 Level** which just configs the gyro to center.
+6. Select the **Save All to Flash**, then switch **CH7** DOWN(1 long beep will confirm that Wifi is off and flight mode is active).
+
+<p align="center">
+ <img src="firmware/webui_main.jpeg" width="240" alt="Web UI"/>
+ <img src="firmware/elevon_alignment_and_trim.jpeg" width="240" alt="Web UI"/>
+ <img src="firmware/PID_controls.jpeg" width="240" alt="Web UI"/>
+</p>
 
 ---
-
-## Repository Structure
-
-```text
-├── CAD/
-│   ├── ElevonsFC 550 TORQ... (.stl)    # Onshape 3D airframe export
-│   └── ElevonsFC 550 TORQ... (.png)    # Airframe CAD renders
-├── firmware/
-│   └── code/
-│       ├── code.ino                    # Flight controller firmware v2.5 (XIAO ESP32-C3)
-│       └── web_ui.h                    # Standalone HTML/CSS/JS calibration portal (PROGMEM)
-├── PCB/
-│   ├── BOM.csv                         # Complete Bill of Materials
-│   └── elevonFC550 diagram             # Fritzing wiring diagram & schematic source
-├── LICENSE
-└── README.md
-```
