@@ -26,7 +26,7 @@ The ElevonFC 550 is a Diy 550mm foam board delta-wing or a RC aircraft made with
 
 ## Airframe Specs
  The main wing has a 550mm wingspan cut out of 5mm foam board. The Elevons have 203mm trailing edge on each side, with a 180x35mm cutouts for left and right elevons.
- Two verticle winglets are on each wing for yaw stability and also there is a cutout notch in read for the 2205 motor.
+ Two verticle winglets are on each wing for yaw stability and also there is a cutout notch in rear for the 2205 motor.
 
 
 All the 3D CAD file `/CAD` folder.
