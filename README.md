@@ -52,7 +52,7 @@ check the bom in `/PCB` folder
 
 ## Wiring and Pinout (XIAO ESP32-C3)
 
-![ElevonFC 550 Block Diagram](<PCB/pin_map-2.png>)
+![ElevonFC 550 Block Diagram](<PCB/Screenshot_2026-12-11-14-33-20-466_com.android.chrome-edit.jpg>)
 
 Fritzing wiring files and `BOM.csv` are located in `/PCB`.
 
