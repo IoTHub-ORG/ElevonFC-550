@@ -52,7 +52,7 @@ check the bom in `/PCB` folder
 
 ## Wiring and Pinout (XIAO ESP32-C3)
 
-![ElevonFC 550 Block Diagram](<PCB/block diagram.png>)
+![ElevonFC 550 Block Diagram](<PCB/pin_map-2.png>)
 
 Fritzing wiring files and `BOM.csv` are located in `/PCB`.
 
@@ -97,10 +97,4 @@ Fritzing wiring files and `BOM.csv` are located in `/PCB`.
 4. Open the link **`http://192.168.4.1`** in any browser.
 5. Adjust servo center sliders, reflex, and PID gains, or Place the plane on ground and select **Calibrate MPU6050 Level** which just configs the gyro to center.
 6. Select the **Save All to Flash**, then switch **CH7** DOWN(1 long beep will confirm that Wifi is off and flight mode is active).
-<p align="center">
- <img src="firmware/webui_main.jpeg" width="240" alt="Web UI"/>
- <img src="firmware/elevon_alignment_and_trim.jpeg" width="240" alt="Web UI"/>
- <img src="firmware/PID_controls.jpeg" width="240" alt="Web UI"/>
-</p>
-
 ---
