@@ -1,6 +1,6 @@
 # ElevonFC 550
 
-![ElevonFC 550 CAD Assembly](<CAD/elevonfc 550 zoomed out.jpeg>)
+![ElevonFC 550 CAD Assembly](<Images/elevonfc 550 zoomed out.jpeg>)
 
 The ElevonFC 550 is a Diy 550mm foam board delta-wing or a RC aircraft made with **Seeed Studio XIAO ESP32-C3** as main cpu and with modes like,
  **auto-launch assist**, and a **TX-switched Wi Fi field-tuning portal**(`192.168.4.1`) to help control plane easily.
@@ -33,7 +33,7 @@ All the 3D CAD file `/CAD` folder.
 
 
 ## Hardware and Bill of Materials (BOM)
-check the bom in `/PCB` folder
+check the bom in root
 
 | Component | Specification / Model | Qty |
 | :--- | :--- | :---: |
@@ -52,13 +52,13 @@ check the bom in `/PCB` folder
 
 ## Wiring and Pinout (XIAO ESP32-C3)
 
-![ElevonFC 550 Block Diagram](<PCB/Screenshot_2026-12-11-14-33-20-466_com.android.chrome-edit.jpg>)
+![ElevonFC 550 Block Diagram](<Images/Screenshot_2026-12-11-14-33-20-466_com.android.chrome-edit.jpg>)
 
-Fritzing wiring files and `BOM.csv` are located in `/PCB`.
+Fritzing wiring files and `BOM.csv` are located in root 
 
-> **Note on the Fritzing Diagram:** as exact custom Fritzing parts were not available for a some components, the visual diagram which is in `/PCB` uses similar parts and is not visually exact. However, reference with `PCB/BOM.csv` and the pinout table below makes the connection easy to understand.
+> **Note on the Fritzing Diagram:** as exact custom Fritzing parts were not available for a some components, the visual diagram which is in `root directory` uses similar parts and is not visually exact. However, reference with `BOM.csv` and the pinout table below makes the connection easy to understand.
 
- ![ElevonFC 550 Block Diagram](<PCB/pin_map-2.png>)
+ ![ElevonFC 550 Block Diagram](<Images/pin_map-2.png>)
 
 | XIAO Pin | Function | Connects To |
 | :---: | :--- | :--- |
