@@ -29,6 +29,13 @@ The ElevonFC 550 is a Diy 550mm foam board delta-wing or a RC aircraft made with
  Two verticle winglets are on each wing for yaw stability and also there is a cutout notch in rear for the 2205 motor.
 
 
+### Estimated Weight (Approximate)
+As the physical build is still in progress, the flying weight is estimated from the component specs and airframe size which is roughly **230–280 g**:
+- **550 mm foam board airframe & winglets:** ~50 g
+- **2204/2205 motor + 30A ESC:** ~60 g
+- **2x SG90 servos, XIAO ESP32-C3, MPU6050, FS-X8M & wiring:** ~40 g
+- **3S LiPo battery:** ~80–115 g (depending on capacity), but mainly 90g for 850 mah battery which I listed.
+
 All the 3D CAD file `/CAD` folder.
 
 
